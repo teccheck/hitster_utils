@@ -15,3 +15,5 @@ locales_v4.json
 version_info_v4.json
 config_v4.json
 ```
+
+See my [article](https://teccheck.xyz/blog/hitster-1) on this topic.
