@@ -35,7 +35,7 @@ pub struct GamesetCard {
 }
 
 pub fn parse_gameset_database(json: &str) -> anyhow::Result<GamesetDatabase> {
-    let database: GamesetDatabase = serde_json::from_str(&json)?;
+    let database: GamesetDatabase = serde_json::from_str(json)?;
     Ok(database)
 }
 
