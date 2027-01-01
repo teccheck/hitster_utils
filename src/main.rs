@@ -1,21 +1,17 @@
-use std::{fs::create_dir_all, path::PathBuf};
+mod crypto;
+mod gameset;
 
-use aes_gcm::{
-    Aes256Gcm,
-    aead::{Aead, Key, KeyInit},
-};
-use anyhow::anyhow;
-use base64::prelude::*;
-use sha2::{Digest, Sha256};
+use std::{fs::create_dir_all, path::PathBuf};
 
 use clap::{Parser, Subcommand};
 
-use crate::gameset::{
-    get_apple_song_ids_unique, get_isrc_song_ids_unique, get_spotify_song_ids_unique,
-    read_gameset_database,
+use crate::{
+    crypto::decrypt,
+    gameset::{
+        get_apple_song_ids_unique, get_isrc_song_ids_unique, get_spotify_song_ids_unique,
+        read_gameset_database,
+    },
 };
-
-mod gameset;
 
 /// Simple utility to work with Hitster files
 #[derive(Parser)]
@@ -110,25 +106,4 @@ fn command_export_ids(input: &PathBuf, output: &PathBuf, id_type: &IdType) -> an
     std::fs::write(output, json)?;
 
     Ok(())
-}
-
-fn decrypt(cipher_text: &str, key: &str) -> anyhow::Result<String> {
-    let cipher_data = BASE64_STANDARD.decode(cipher_text)?;
-
-    let Some(nonce_data) = cipher_data.get(0..12) else {
-        return Err(anyhow!("Encrypted data too small"));
-    };
-
-    let Some(data) = cipher_data.get(12..) else {
-        return Err(anyhow!("Encrypted data too small"));
-    };
-
-    let cipher_key = format!("{}{}", cipher_data.len() - 28, key);
-    let cipher_key: Key<Aes256Gcm> = Sha256::digest(cipher_key);
-    let cipher = Aes256Gcm::new(&cipher_key);
-
-    let plain_data = cipher.decrypt(&nonce_data.try_into()?, data)?;
-    let plain_text = String::from_utf8(plain_data)?;
-
-    Ok(plain_text)
 }
