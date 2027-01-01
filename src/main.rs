@@ -9,7 +9,7 @@ use crate::{
     crypto::decrypt,
     gameset::{
         get_apple_song_ids_unique, get_isrc_song_ids_unique, get_spotify_song_ids_unique,
-        read_gameset_database,
+        parse_gameset_database,
     },
 };
 
@@ -94,7 +94,8 @@ fn command_decrypt(input: &PathBuf, output: Option<PathBuf>) -> anyhow::Result<(
 }
 
 fn command_export_ids(input: &PathBuf, output: &PathBuf, id_type: &IdType) -> anyhow::Result<()> {
-    let database = read_gameset_database(input)?;
+    let json = std::fs::read_to_string(input)?;
+    let database = parse_gameset_database(&json)?;
 
     let ids = match id_type {
         IdType::Spotify => get_spotify_song_ids_unique(&database),

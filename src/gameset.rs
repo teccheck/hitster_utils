@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 
@@ -36,8 +34,7 @@ pub struct GamesetCard {
     pub apple_music: Option<String>,
 }
 
-pub fn read_gameset_database(input: &PathBuf) -> anyhow::Result<GamesetDatabase> {
-    let json = std::fs::read_to_string(input)?;
+pub fn parse_gameset_database(json: &str) -> anyhow::Result<GamesetDatabase> {
     let database: GamesetDatabase = serde_json::from_str(&json)?;
     Ok(database)
 }
@@ -73,5 +70,9 @@ pub fn get_isrc_song_ids_unique(database: &GamesetDatabase) -> Vec<&String> {
 }
 
 pub fn get_gameset_names(database: &GamesetDatabase) -> Vec<&String> {
-    database.gamesets.iter().map(|g| &g.gameset_data.gameset_name).collect_vec()
+    database
+        .gamesets
+        .iter()
+        .map(|g| &g.gameset_data.gameset_name)
+        .collect_vec()
 }
